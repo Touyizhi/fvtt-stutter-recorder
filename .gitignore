@@ -1,0 +1,15 @@
+/dist/
+/node_modules/
+__pycache__/
+*.log
+*.zip
+*.env
+.env.*
+fvtt-stutter-*.json
+*.png
+*.webm
+*.mp4
+*.har
+*.trace
+/.idea/
+/.vscode/

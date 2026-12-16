@@ -1,0 +1,17 @@
+{
+  "id": "fvtt-stutter-recorder",
+  "title": "FVTT 卡顿记录器 (Stutter Recorder)",
+  "description": "按需记录本客户端的慢帧与近期操作。先在模组设置开启「本客户端实时监测」，复现后点击 FPS 查看或导出报告。Local frame and input diagnostics. Monitoring is off by default. Chinese UI.",
+  "version": "0.6.3",
+  "authors": [{"name": "qweasadfeng", "url": "https://github.com/qweasadfeng"}],
+  "url": "https://github.com/qweasadfeng/fvtt-stutter-recorder",
+  "manifest": "https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/latest/download/module.json",
+  "download": "https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/download/v0.6.3/fvtt-stutter-recorder-0.6.3.zip",
+  "bugs": "https://github.com/qweasadfeng/fvtt-stutter-recorder/issues",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "compatibility": {"minimum": "13.351", "verified": "13.351", "maximum": "13"},
+  "library": true,
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/recorder.css"]
+}
