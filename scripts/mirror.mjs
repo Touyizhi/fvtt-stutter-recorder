@@ -1,4 +1,5 @@
 // Optional single-file mirror. Only an explicit user gesture can choose the file or request access.
+import {t} from "./i18n.mjs";
 const PREFIX="fvtt-stutter-log.";
 function stored(key,op,value){
   return new Promise((resolve,reject)=>{
@@ -23,17 +24,17 @@ export function fileMirror(getKey,getReport){
     }catch{if(g===generation)state="无法恢复文件连接"}
   }
   async function attach(){
-    if(!supported||!getKey())throw Error("当前客户端不能选择本机文件，请使用导出 JSON。");
+    if(!supported||!getKey())throw Error(t("File.unsupported"));
     const f=state==="需重新授权"&&handle?handle:await globalThis.showSaveFilePicker({id:"fvtt-stutter-log",
-      suggestedName:"fvtt-stutter-log.json",types:[{description:"卡顿日志 JSON",accept:{"application/json":[".json"]}}]});
+      suggestedName:"fvtt-stutter-log.json",types:[{description:t("File.type"),accept:{"application/json":[".json"]}}]});
     if(await f.queryPermission({mode:"readwrite"})!=="granted"&&await f.requestPermission({mode:"readwrite"})!=="granted")
-      throw Error("未获写入权限，已有本机记录不受影响。");
+      throw Error(t("File.denied"));
     const file=await f.getFile();
-    if(file.size&&!/^\s*\{\s*"schema"\s*:\s*"fvtt-stutter\/v1"/.test(await file.slice(0,240).text()))throw Error("这个文件不是卡顿日志，请新建一个空的 JSON 文件。");
+    if(file.size&&!/^\s*\{\s*"schema"\s*:\s*"fvtt-stutter\/v1"/.test(await file.slice(0,240).text()))throw Error(t("File.other"));
     generation++;handle=f;state="自动写入";
     try{await stored(getKey(),"put",f);hint(true)}catch{state="仅此次写入"}
     await flush();
-    if(state==="写入失败")throw Error("文件未写入；浏览器内仍保留记录。");
+    if(state==="写入失败")throw Error(t("File.failed"));
   }
   function schedule(){if(!handle||!["自动写入","仅此次写入"].includes(state))return;pending=true;
     if(!timer&&!writing)timer=setTimeout(()=>{void flush()},1500)}

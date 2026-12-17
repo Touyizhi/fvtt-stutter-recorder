@@ -1,17 +1,24 @@
 {
   "id": "fvtt-stutter-recorder",
   "title": "FVTT 卡顿记录器 (Stutter Recorder)",
-  "description": "按需记录本客户端的慢帧与近期操作。先在模组设置开启「本客户端实时监测」，复现后点击 FPS 查看或导出报告。Local frame and input diagnostics. Monitoring is off by default. Chinese UI.",
-  "version": "0.6.3",
-  "authors": [{"name": "qweasadfeng", "url": "https://github.com/qweasadfeng"}],
-  "url": "https://github.com/qweasadfeng/fvtt-stutter-recorder",
-  "manifest": "https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/latest/download/module.json",
-  "download": "https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/download/v0.6.3/fvtt-stutter-recorder-0.6.3.zip",
-  "bugs": "https://github.com/qweasadfeng/fvtt-stutter-recorder/issues",
+  "description": "按需记录本客户端的慢帧与操作。先开启监测，复现后点击 FPS 查看报告。Track slow frames and input delays on this client. Enable monitoring, reproduce the stutter, then click FPS. English / 简体中文.",
+  "version": "0.7.0",
+  "authors": [{"name": "Touyizhi", "url": "https://github.com/Touyizhi"}],
+  "url": "https://github.com/Touyizhi/fvtt-stutter-recorder",
+  "manifest": "https://github.com/Touyizhi/fvtt-stutter-recorder/releases/latest/download/module.json",
+  "download": "https://github.com/Touyizhi/fvtt-stutter-recorder/releases/download/v0.7.0/fvtt-stutter-recorder-0.7.0.zip",
+  "bugs": "https://github.com/Touyizhi/fvtt-stutter-recorder/issues",
   "license": "LICENSE",
   "readme": "README.md",
   "compatibility": {"minimum": "13.351", "verified": "13.351", "maximum": "13"},
   "library": true,
+  "languages": [
+    {"lang":"en","name":"English","path":"lang/en.json"},
+    {"lang":"cn","name":"简体中文","path":"lang/cn.json"},
+    {"lang":"zh","name":"简体中文 (zh)","path":"lang/cn.json"},
+    {"lang":"zh-cn","name":"简体中文 (zh-cn)","path":"lang/cn.json"},
+    {"lang":"zh-CN","name":"简体中文 (zh-CN)","path":"lang/cn.json"}
+  ],
   "esmodules": ["scripts/main.mjs"],
   "styles": ["styles/recorder.css"]
 }

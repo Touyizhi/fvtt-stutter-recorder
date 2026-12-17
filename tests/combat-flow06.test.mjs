@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {splitCombatWindowWork06,validCombatCommand06,watchCombatCommand06} from "../scripts/combat-flow06.mjs";
 import {combatCommand06Panel} from "../scripts/combat-flow06-ui.mjs";
+import {dictionary,setLanguage} from "./localization.mjs";
+setLanguage(dictionary("cn"));
 
 const MOD="low-level-special-arts", PAID="lowLevelBushiRelease";
 const timeOrigin=1_800_000_000_000;

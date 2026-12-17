@@ -14,6 +14,12 @@ export function phaseEvidence(ranges,entries){
     .slice(-3).map(s=>({type:"sample-leaf",atMs:r1(s.t),site:s.frames[0]}));
   return [...hooks,...scripts].filter(s=>s.overlapMs>=4).sort((a,b)=>b.overlapMs-a.overlapMs).slice(0,3).concat(samples);
 }
+export function rollCause(list){
+  const known=x=>x.site?.kind==="module"||x.site?.kind==="system";
+  const entry=list.find(x=>x.type==="hook-sync"&&known(x))??list.find(x=>x.type==="browser-script"&&known(x));
+  const layout=list.find(x=>x.type==="browser-script"&&x.wholeScriptLayoutMs>=12&&x.overlapMs>=x.inclusiveMs-1);
+  return {entry,layout};
+}
 export function describeRoll(r,entries){
   const g=r.gesture,down=eventTime(g?.pointerdown),click=eventTime(r.trigger!=="pointerdown"&&g?.click&&g.click.start<=r.request+1?g.click:null);
   const dispatched=r.link==="event"?g?.[r.trigger]?.capture:null;
@@ -33,10 +39,8 @@ export function describeRoll(r,entries){
     mixed:"输入排队及骰窗构建中均测到明显等待。","before-window":"输入已开始处理，但在请求骰窗前仍等了较久。","button-wait":"骰窗已经渲染，较晚才观察到按钮可用或结束观察；这不是构建 CPU 时间。","opening-wait":"已请求开窗，到观察终点仍有较长墙钟时间；不能全部算作构建 CPU。",undetermined:"没有足够证据指认明显的输入排队或同步构建瓶颈。"};
   const start=down?.startMs??null;
   function reason(list,label){
-    const known=x=>x.site?.kind==="module"||x.site?.kind==="system";
-    const e=list.find(x=>x.type==="hook-sync"&&known(x))??list.find(x=>x.type==="browser-script"&&known(x));
+    const {entry:e,layout}=rollCause(list);
     if(e)return label+"："+e.site.packageId+" 的"+(e.type==="hook-sync"?"已计时回调 ":"脚本入口 ")+(e.fn??e.hook??"（匿名）")+" 覆盖 "+e.overlapMs+" ms，含下游。";
-    const layout=list.find(x=>x.type==="browser-script"&&x.wholeScriptLayoutMs>=12&&x.overlapMs>=x.inclusiveMs-1);
     if(layout)return label+"：该脚本内强制样式／布局 "+layout.wholeScriptLayoutMs+" ms，尚未确定具体发起者。";
     return label+"：未测到足以定位到具体模组的执行边界。";
   }

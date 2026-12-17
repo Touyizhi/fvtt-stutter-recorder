@@ -1,4 +1,5 @@
 import {ID,VERSION,locationOf} from "./contract.mjs";
+import {t} from "./i18n.mjs";
 
 const LOCAL="https://local.invalid";
 const sourceType=new Set(["await","promise-then","promise-catch","promise-finally","async-function","timer","post-message","microtask","engine-async-parent"]);
@@ -48,9 +49,7 @@ function retained(result){
       trackedObjects:count(b.trackedObjects),locatedAllocations:count(b.locatedObjects),
       newObjectsWithoutAllocation:count(b.newWithoutAllocation),omittedGroups:count(b.groupsOmitted),clipped:b.groupsClipped===true},
     ...(compare?{comparisonGraph:{snapshotBytes:count(result.snapshotBytes),scope:"selected-object-counts-after-gc"}}:{}),
-    groups,limits:["对象定义不是分配位置，持有路径上的定义不是写入引用的语句。",
-      "记录的是一条已观察到的引用路径，不判定唯一持有者。两图比较只涵盖列出组里实际核对的对象。",
-      "浅层大小不是释放量；这项诊断会主动回收，不用于衡量游戏操作耗时。"]};
+    groups,limits:[t("Deep.definitionLimit"),t("Deep.comparisonLimit"),t("Deep.retentionLimit")]};
 }
 
 export function canShareDepth06(r){
@@ -69,8 +68,7 @@ export function depth06Conclusion(r){
     hit:script(r.hit),parentAvailable:r.parentAvailable===true,remainingParentNotInline:r.parentNotInline===true,
     parents:rows(r.parents,5).map(p=>({kind:pick(p?.kind,sourceType),top:script(p?.top),
       related:rows(p?.related,4).map(script).filter(Boolean),remainingParentNotInline:p?.parentNotInline===true})),
-    limits:["父栈只来自本次 V8 断点；未取到时不从时间接近倒推。",
-      "断点暂停和恢复不用于衡量游戏操作耗时。"]};
+    limits:[t("Deep.parentLimit"),t("Deep.breakpointLimit")]};
   if(r.state==="allocation-only"){
     const a=r.sampling;
     return {...base,treatment:"v8-allocation-sample",stage:"allocation-only",
@@ -79,7 +77,7 @@ export function depth06Conclusion(r){
       sources:rows(a?.sites,8).flatMap(x=>{
         const location=script(x?.site);
         return location?[{location,sampleCount:count(x?.sampleCount),sampledSizesSumBytes:count(x?.sampledSizesSumBytes)}]:[];
-      }),limits:["保留图未启动；只列 V8 分配抽样，不定位当前持有者、不衡量泄漏或完整分配量。"]};
+      }),limits:[t("Deep.samplingLimit")]};
   }
   return {...base,...retained(r)};
 }

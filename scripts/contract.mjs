@@ -1,4 +1,4 @@
-export const ID = "fvtt-stutter-recorder", VERSION = "0.6.3";
+export const ID = "fvtt-stutter-recorder", VERSION = "0.7.0";
 export const LABELS = Object.freeze({
   init: "世界初始化", setup: "准备世界", ready: "世界就绪", canvasInit: "棋盘初始化", canvasReady: "棋盘就绪",
   canvasTearDown: "离开棋盘", canvasPan: "镜头移动", controlToken: "选棋", targetToken: "指定目标", renderTokenHUD: "棋子 HUD",

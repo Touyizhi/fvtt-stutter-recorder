@@ -11,17 +11,24 @@ export const validOperation=row=>typeof row?.id==="string"&&Object.hasOwn(OPERAT
 const appStep={_createComponent:"创建人物卡组件",_renderHTML:"生成窗口内容",_prepareContext:"准备窗口数据",
   _replaceHTML:"替换窗口内容",_syncPartState:"恢复部件状态",_renderFrame:"创建窗口框架",_onRender:"运行窗口渲染回调",
   _insertElement:"挂入窗口",_updatePosition:"更新窗口位置",_configureRenderOptions:"准备渲染选项"};
+// Use the same measured stage and parent for the v1 record and localized views.
+export function sheetStages(row){
+  const measured=row.stages.filter(x=>x.ms>=2),component=measured.find(x=>x.method==="_createComponent"),
+    major=measured.toSorted((a,b)=>b.ms-a.ms)[0],selected=component&&component.ms>=(major?.ms??0)*.45?component:major;
+  if(!selected)return {};
+  const parent=selected.parentId!=null&&row.stages.find(p=>p.id===selected.parentId&&p.app?.instance===selected.app?.instance);
+  const nested=parent&&parent.ms>=selected.ms&&parent.fromMs<=selected.fromMs&&parent.toMs>=selected.toMs;
+  return {selected,parent:nested?parent:null};
+}
 export function summarizeOperation(row){
   const native=row.inputBoundary?.syncMs;
   if(row.kind==="sheet-open"){
-    const measured=row.stages.filter(x=>x.ms>=2),component=measured.find(x=>x.method==="_createComponent"),
-      major=measured.toSorted((a,b)=>b.ms-a.ms)[0], selected=component&&component.ms>=(major?.ms??0)*.45?component:major;
+    const {selected,parent}=sheetStages(row);
     if(!selected)return null;
     const text=s=>(appStep[s.method]??s.method)+"同步 "+s.ms+" ms";
     const settlement=s=>s.settledByMs!=null&&s.settledByMs>s.toMs?
       "，从该阶段开始到 Promise "+(s.return==="rejected"?"拒绝":"完成")+" "+r1(s.settledByMs-s.fromMs)+" ms（含等待）":"";
-    const parent=selected.parentId!=null&&row.stages.find(p=>p.id===selected.parentId&&p.app?.instance===selected.app?.instance);
-    if(parent&&parent.ms>=selected.ms&&parent.fromMs<=selected.fromMs&&parent.toMs>=selected.toMs)
+    if(parent)
       return text(selected)+"；包含它的"+text(parent)+settlement(parent)+"。";
     return text(selected)+settlement(selected)+"。";
   }

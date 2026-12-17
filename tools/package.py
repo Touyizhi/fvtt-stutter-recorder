@@ -19,6 +19,7 @@ if m['manifest'] != m['url'] + '/releases/latest/download/module.json':
     raise ValueError('The manifest must refer to the stable release channel')
 out.parent.mkdir(exist_ok=True)
 stage = args.stage.resolve() / m['id'] if args.stage else None
+languages = {entry['path'] for entry in m['languages']}
 if stage:
     stage.mkdir(parents=True)
 
@@ -44,11 +45,18 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as z:
         shipped.add(name)
         for dependency in re.findall(r"""\bfrom\s*['"]\./([a-z0-9-]+\.mjs)['"]""", data.decode('utf-8')):
             pending.append('scripts/' + dependency)
+    for name in sorted(languages):
+        if not re.fullmatch(r'lang/[a-z-]+\.json', name):
+            raise ValueError(f'Unexpected language file: {name}')
+        data = (base / name).read_bytes()
+        if not json.loads(data).get('FVTTStutter'):
+            raise ValueError(f'Missing translations: {name}')
+        put(name, data)
     for name in ('module.json', 'README.md', 'LICENSE', 'styles/recorder.css'):
         put(name, (base / name).read_bytes())
 with ZipFile(out) as z:
     assert z.testzip() is None
-    for p in m['esmodules'] + m['styles']:
+    for p in m['esmodules'] + m['styles'] + sorted(languages):
         assert m['id']+'/'+p in z.namelist()
     assert z.read(m['id']+'/module.json') == (base / 'module.json').read_bytes()
 (out.parent / 'module.json').write_bytes((base / 'module.json').read_bytes())

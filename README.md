@@ -2,17 +2,19 @@
 
 选中棋子、打开角色卡或掷骰时，画面停了一下？在发生卡顿的客户端点 **FPS**，查看刚才那段时间里，输入等了多久、哪些回调在执行、哪些窗口在刷新。
 
-**Foundry VTT 13.351** · 中文界面 · 无必装前置 · 默认关闭监测 · [English quick start](#english-quick-start)
+**Foundry VTT 13.351** · 简体中文 / English · 无必装前置 · 默认关闭监测 · [English quick start](#english-quick-start)
 
 ## 安装
 
 在 Foundry 设置页选择「附加模组 → 安装模组」，把这一行粘贴到 **Manifest URL**：
 
 ```text
-https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/latest/download/module.json
+https://github.com/Touyizhi/fvtt-stutter-recorder/releases/latest/download/module.json
 ```
 
-也可从 [Releases](https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/latest) 下载以 `fvtt-stutter-recorder-` 开头的安装 ZIP，解压到用户数据目录的 `Data/modules/`。确认路径是 `Data/modules/fvtt-stutter-recorder/module.json`，不要多套一层。GitHub 自动生成的 Source code 压缩包不是安装包。
+也可从 [Releases](https://github.com/Touyizhi/fvtt-stutter-recorder/releases/latest) 下载以 `fvtt-stutter-recorder-` 开头的安装 ZIP，解压到用户数据目录的 `Data/modules/`。确认路径是 `Data/modules/fvtt-stutter-recorder/module.json`，不要多套一层。GitHub 自动生成的 Source code 压缩包不是安装包。
+
+从 **0.7.0** 起，界面跟随 Foundry 的客户端语言。简体中文（`cn`、`zh`、`zh-cn`、`zh-CN`）显示中文，其他语言回退到英文。更改语言后按 Foundry 提示重载。语言切换不清空历史，也不改变监测开关。
 
 ## 抓一次卡顿
 
@@ -46,16 +48,27 @@ https://github.com/qweasadfeng/fvtt-stutter-recorder/releases/latest/download/mo
 
 ## English quick start
 
-Use the manifest URL above in **Add-on Modules → Install Module**. The GM enables **FVTT 卡顿记录器 (Stutter Recorder)** in Manage Modules. The affected player then opens Configure Settings, enables **本客户端实时监测** (monitor this client) and saves. Monitoring is off by default. The UI is in Simplified Chinese.
+**Foundry VTT 13.351.** Version 0.7.0 adds an English interface. The module follows your Foundry client language and uses English unless you’ve selected Simplified Chinese.
 
-Reproduce the pause, click **FPS**, then use **停止监测** (stop) and **导出 JSON** (export). To reopen a report, choose **查看最近卡顿** in module settings. Data stays in this browser unless you export it or opt into a local file. Review reports before sharing. A nearby module callback alone does not identify the cause.
+1. **GM:** In **Add-on Modules → Install Module**, paste this **Manifest URL**. Then enable **FVTT 卡顿记录器 (Stutter Recorder)** in **Manage Modules**.
+
+   ```text
+   https://github.com/Touyizhi/fvtt-stutter-recorder/releases/latest/download/module.json
+   ```
+
+2. **On the client that stutters:** Open **Configure Settings → Stutter Recorder → View recent stutters** and click **Start monitoring**. You can also check **Monitor this client** and save. Monitoring is off by default.
+3. Repeat the action that felt slow, then click **FPS**. Use **Recent stutters** to compare incidents. If a roll took 180 ms and the press waited in the queue for 160 ms, check what was already running before the click. A nearby callback alone doesn’t prove the cause.
+4. Click **Stop monitoring** when done. Reopen **View recent stutters** to read your history or **Export JSON** to share evidence.
+
+Records stay in your browser unless you export or sync them to a local file. The module doesn’t record your screen or upload reports. The raw v1 JSON keeps its original labels and descriptions, including Chinese text, regardless of the UI language. Check for file paths, timestamps and module versions before sharing.
 
 ## 反馈与开发
 
-[报告问题](https://github.com/qweasadfeng/fvtt-stutter-recorder/issues/new)时请写明 Foundry、系统和模组版本，浏览器或桌面端、GM 或玩家、复现步骤，以及关闭监测后是否仍会出现。请勿上传世界存档、个人日志或完整配置。
+[报告问题](https://github.com/Touyizhi/fvtt-stutter-recorder/issues/new)时请写明 Foundry、系统和模组版本，浏览器或桌面端、GM 或玩家、复现步骤，以及关闭监测后是否仍会出现。请勿上传世界存档、个人日志或完整配置。
 
 - Node.js 22.6+：`npm test` 运行离线单元测试，无运行时 npm 依赖。
 - 可选浏览器回归：准备 Chrome 和 Playwright（可用 `npm install --no-save --package-lock=false playwright`），运行 `npm run test:browser`。使用合成客户端，不接入游戏世界。
 - Python 3.9+：`python tools/package.py` 生成 `dist/module.json` 和版本化 ZIP。要测解压后的版本，可将 `FSR_MODULE_PATH` 指向含 `module.json` 的目录再运行浏览器回归。
+- 界面文案在 `lang/cn.json` 和 `lang/en.json`。新增文案时两份使用相同的键和参数。显示层按当前语言解释历史记录；原始导出、文件同步和 API 保留 v1 的字段、标签与中文诊断原文。
 
 [MIT](LICENSE) 许可适用于本仓库代码。此独立模组需配合已授权的 Foundry Virtual Tabletop 使用，不含 Foundry 本体、规则系统或游戏素材。

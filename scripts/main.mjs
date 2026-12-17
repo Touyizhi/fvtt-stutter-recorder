@@ -1,4 +1,5 @@
 import {ID,VERSION,CORNERS} from "./contract.mjs";
+import {key,t,translationsReady} from "./i18n.mjs";
 import {launch,recorder,makeReport} from "./monitor.mjs";
 import {makeUI} from "./ui.mjs";
 import {fileMirror} from "./mirror.mjs";
@@ -45,7 +46,7 @@ function enabled(v,options={}){
         desktopState:next=>{if(gen===generation){const moved=desktop.state!==next.state||desktop.deep?.state!==next.deep?.state;
           desktop=next;if(moved)changed()}}});
       failed=false;ui.mount();changed();
-    }catch{failed=true;changed();console.warn(ID+" | 本客户端监测未能启动，游戏回调已释放。")}
+    }catch{failed=true;changed();console.warn(ID+" | "+(translationsReady()?t("Settings.startFailed"):"Monitoring failed to start. Game callbacks were released."))}
   }
   if(!v&&current){const old=current;current=null;old.stop();ui.unmount();changed()}
 }
@@ -57,11 +58,14 @@ if(globalThis.Hooks && /\/game\/?$/.test(location.pathname)){
   ui.position(readEarly("corner","top-right"));enabled(monitoringRequested(),{navigation:true});
   Hooks.once("init",()=>{
     const s=game.settings;
-    s.register(ID,"enabled",{name:"本客户端实时监测",hint:"复现前开启。卡顿后点击 FPS 查看报告；关闭可停止采集并保留记录。仅影响本客户端。",scope:"client",config:true,type:Boolean,default:DEFAULT_ENABLED,onChange:enabled});
-    s.register(ID,"corner",{name:"帧率表位置",scope:"client",config:true,type:String,choices:CORNERS,default:"top-right",onChange:ui.position});
-    s.registerMenu(ID,"history",{name:"卡顿记录",label:"查看最近卡顿",icon:"fas fa-wave-square",type:ui.initClass(),restricted:false});
+    // V13 resolves setting names, choices and menu labels after init.
+    const corners=Object.fromEntries(Object.keys(CORNERS).map(v=>[v,key("Settings."+v)]));
+    s.register(ID,"enabled",{name:key("Settings.enabled"),hint:key("Settings.hint"),scope:"client",config:true,type:Boolean,default:DEFAULT_ENABLED,onChange:enabled});
+    s.register(ID,"corner",{name:key("Settings.corner"),scope:"client",config:true,type:String,choices:corners,default:"top-right",onChange:ui.position});
+    s.registerMenu(ID,"history",{name:key("Settings.history"),label:key("Settings.open"),icon:"fas fa-wave-square",type:ui.initClass(),restricted:false});
     game.modules.get(ID).api=api;ui.position(s.get(ID,"corner"));enabled(s.get(ID,"enabled"));
   });
+  Hooks.once("i18nInit",ui.localizeMeter);
   Hooks.once("ready",()=>{try{recorder.bind(game.world.id,game.user.id);void mirror.resume().then(ui.fileStateChanged)}catch{}});
   window.addEventListener("pageshow",e=>{if(e.persisted)enabled(monitoringRequested())});
 }

@@ -15,13 +15,13 @@
 #fsr-meter:hover,#fsr-meter:focus-visible {border-color:#9ce1cd;outline:1px solid #7bd5b4;outline-offset:1px}
 #fsr-report {max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
 #fsr-report .window-content {padding:0;overflow:hidden}
-.fsr-body {height:100%;min-height:0;display:flex;flex-direction:column;color:var(--color-text-primary,currentColor);font:14px/1.55 var(--font-primary,system-ui);}
+.fsr-body {container-type:inline-size;width:100%;height:100%;min-height:0;display:flex;flex-direction:column;color:var(--color-text-primary,currentColor);font:14px/1.55 var(--font-primary,system-ui);}
 .fsr-toolbar,.fsr-foot {display:flex;gap:8px;align-items:center;padding:9px 16px;flex:none;flex-wrap:wrap}
 .fsr-toolbar {border-bottom:1px solid var(--color-border-light-2,#8885)}
 .fsr-toolbar button,.fsr-foot button {width:auto;min-height:26px;height:auto;padding:2px 9px;font:inherit;font-size:13px}
 .fsr-body button[hidden]{display:none}
 .fsr-mode {margin-right:auto;font-weight:600}
-.fsr-scroll {padding:12px 18px 16px;overflow:auto;min-height:0;flex:1}
+.fsr-scroll {padding:12px 18px 16px;overflow:auto;overflow-wrap:anywhere;min-height:0;flex:1}
 .fsr-select-label {display:flex;gap:12px;align-items:center;font-weight:600}
 .fsr-select-label select {flex:1;min-width:0;width:100%}
 .fsr-reading {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0 0}
@@ -82,9 +82,18 @@
 .fsr-deep-state {margin:8px 0;color:var(--color-text-secondary,currentColor)}
 .fsr-deep-detail {margin:5px 0 9px}
 .fsr-allocation button {width:auto;min-height:26px;padding:3px 9px;font:inherit;font-size:13px}
-@media (max-width:550px) {
+/* The resizable report can be narrower than the game viewport. */
+@container (max-width:550px) {
+  .fsr-toolbar,.fsr-foot {padding-inline:12px;gap:6px}
+  .fsr-toolbar button,.fsr-foot button {padding-inline:6px}
   .fsr-scroll {padding-inline:12px}
+  .fsr-select-label {align-items:stretch;flex-direction:column;gap:4px}
+  .fsr-select-label select {flex:auto}
   .fsr-trend-tabs {gap:4px}
   .fsr-event-list li {grid-template-columns:1fr;gap:0}
   .fsr-process-table th small {display:none}
+}
+@container (max-width:415px) {
+  .fsr-mode,.fsr-foot > span {flex-basis:100%}
+  .fsr-toolbar button,.fsr-foot button {flex:auto}
 }

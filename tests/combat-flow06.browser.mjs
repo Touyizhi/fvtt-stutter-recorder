@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import {readFile} from "node:fs/promises";
 import {chromium,moduleRoot} from "./browser.mjs";
-const files=new Map(["combat-flow06","combat-flow06-ui","contract"].map(x=>["/"+x+".mjs",["text/javascript",new URL("scripts/"+x+".mjs",moduleRoot)]]));
+import {dictionary,setLanguage} from "./localization.mjs";
+const files=new Map(["combat-flow06","combat-flow06-ui","contract","i18n"].map(x=>["/"+x+".mjs",["text/javascript",new URL("scripts/"+x+".mjs",moduleRoot)]]));
 files.set("/recorder.css",["text/css",new URL("styles/recorder.css",moduleRoot)]);
 const server=http.createServer(async (req,res)=>{
   if(req.url==="/"){
@@ -22,6 +23,7 @@ try{
   browser=await chromium.launch({channel:"chrome",headless:true});
   const page=await browser.newPage({viewport:{width:824,height:720}});
   await page.goto("http://127.0.0.1:"+server.address().port);
+  await page.evaluate(setLanguage,dictionary("cn",moduleRoot));
   const result=await page.evaluate(async ()=>{
     const {watchCombatCommand06,validCombatCommand06}=await import("/combat-flow06.mjs");
     const {combatCommand06Panel}=await import("/combat-flow06-ui.mjs");
@@ -50,6 +52,7 @@ try{
     // Wait for the real timer, even if Chrome rounds up this task's deadline.
     for(let i=0;read().windows.afterState==="pending"&&i<50;i++)await wait(50);
     const done=read();
+    window.drawCombat=()=>combatCommand06Panel([done]);
     document.querySelector("main").append(combatCommand06Panel([done]));
     const second={id:"second",phase:"windup",targets:[target]};
     combat.flags[mod].bushi.source.release=second;updateCombat(second);
@@ -63,6 +66,10 @@ try{
   await page.locator(".fsr-combat-command06 > summary").click();
   assert.match(await page.locator(".fsr-combat-command06[open]").innerText(),/结算完成前[\s\S]+NPCActorSheet[\s\S]+结算完成后[\s\S]+CombatTracker5e/);
   if(process.env.FSR_COMBAT06_SCREENSHOT)await page.screenshot({path:process.env.FSR_COMBAT06_SCREENSHOT});
+  await page.evaluate(setLanguage,dictionary("en",moduleRoot));
+  const english=await page.evaluate(()=>window.drawCombat().textContent);
+  assert.match(english,/NPCActorSheet[\s\S]+CombatTracker5e/);
+  assert.doesNotMatch(english,/\p{Script=Han}|FVTTStutter\.|\{[\w-]+\}|undefined/u);
   console.log(JSON.stringify(result));
 }finally{
   await browser?.close();

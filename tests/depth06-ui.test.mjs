@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {depth06Controls} from "../scripts/depth06-ui.mjs";
 import {depth06Conclusion} from "../scripts/depth06-share.mjs";
+import {dictionary,setLanguage} from "./localization.mjs";
+setLanguage(dictionary("cn"));
 
 const node=tag=>({tag,textContent:"",dataset:{},children:[],append(...xs){this.children.push(...xs)}});
 const spread=n=>[n,...n.children.flatMap(spread)];

@@ -3,6 +3,8 @@ import test from "node:test";
 import {applyDeep,waitDeep} from "../scripts/deep-report.mjs";
 import {deepCaller,deepStatus} from "../scripts/deep-ui.mjs";
 import {buildIncident} from "../scripts/report.mjs";
+import {dictionary,setLanguage} from "./localization.mjs";
+setLanguage(dictionary("cn"));
 const point=(kind,packageId,leafSamples,fn="work")=>({site:{kind,packageId,fn,file:kind==="core"?"scripts/foundry.mjs":`modules/${packageId}/work.mjs`},
   leafSamples,onStackSamples:100});
 const mod=(id,count)=>point("module",id,count);

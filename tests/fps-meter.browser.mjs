@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {chromium, moduleRoot} from "./browser.mjs";
+import {dictionary,setLanguage} from "./localization.mjs";
 const origin="http://recorder.test";
 const browser=await chromium.launch({channel:"chrome",headless:true});
 try{
@@ -15,6 +16,7 @@ try{
       body:await readFile(new URL(path.slice(1),moduleRoot))});
   });
   await page.goto(origin);
+  await page.evaluate(setLanguage,dictionary("cn",moduleRoot));
   const sidebar=await page.evaluate(async()=>{
     const {makeUI}=await import("/scripts/ui.mjs");
     const listeners=new Map();
