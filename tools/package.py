@@ -52,7 +52,7 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as z:
         if not json.loads(data).get('FVTTStutter'):
             raise ValueError(f'Missing translations: {name}')
         put(name, data)
-    for name in ('module.json', 'README.md', 'LICENSE', 'styles/recorder.css'):
+    for name in ('module.json', 'README.md', 'README.zh-CN.md', 'LICENSE', 'styles/recorder.css'):
         put(name, (base / name).read_bytes())
 with ZipFile(out) as z:
     assert z.testzip() is None
